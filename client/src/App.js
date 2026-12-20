@@ -11,6 +11,8 @@ import Trades from './pages/Trade';
 import Settings from './pages/Settings';
 import Rules from './pages/Rules';
 import ContactUs from './pages/ContactUs';
+import AboutUs from './pages/AboutUs';
+import FloatingContact from './components/FloatingContact';
 
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -40,10 +42,12 @@ function App() {
         
         {/* Public Routes */}
         <Route path="/contact-us" element={<ContactUs />} />
+        <Route path="/about-us" element={<AboutUs />} />
 
         {/* Admin Protected Routes */}
         <Route path="/admin-dashboard" element={<ProtectedRoute adminOnly={true}><AdminDashboard /></ProtectedRoute>} />
       </Routes>
+      <FloatingContact />
     </Router>
   );
 }

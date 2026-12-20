@@ -20,16 +20,19 @@ const getContactDetails = async (req, res) => {
 // @access  Private/Admin
 const updateContactDetails = async (req, res) => {
     try {
-        const { email, phone, address, supportText } = req.body;
+        const { email, phone, address, supportText, whatsappNumber, instagramUsername, instagramUrl } = req.body;
         
         let contact = await Contact.findOne();
         if (!contact) {
-            contact = new Contact({ email, phone, address, supportText });
+            contact = new Contact({ email, phone, address, supportText, whatsappNumber, instagramUsername, instagramUrl });
         } else {
-            if (email) contact.email = email;
-            if (phone) contact.phone = phone;
-            if (address) contact.address = address;
-            if (supportText) contact.supportText = supportText;
+            if (email !== undefined) contact.email = email;
+            if (phone !== undefined) contact.phone = phone;
+            if (address !== undefined) contact.address = address;
+            if (supportText !== undefined) contact.supportText = supportText;
+            if (whatsappNumber !== undefined) contact.whatsappNumber = whatsappNumber;
+            if (instagramUsername !== undefined) contact.instagramUsername = instagramUsername;
+            if (instagramUrl !== undefined) contact.instagramUrl = instagramUrl;
         }
         
         const updatedContact = await contact.save();

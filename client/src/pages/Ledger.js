@@ -85,22 +85,34 @@ const Ledger = () => {
                 </div>
 
                 <div style={{ marginBottom: '1rem' }}>
-                    <div style={{ display: 'flex', maxWidth: '400px' }}>
-                        <input
-                            type="text"
-                            placeholder="Search particulars, amounts..."
-                            value={searchQueryInput}
-                            onChange={(e) => setSearchQueryInput(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && setSearchQuery(searchQueryInput)}
-                            style={{ padding: '8px 12px', border: '1px solid var(--border)', borderRadius: '6px 0 0 6px', background: 'var(--bg-card)', color: 'var(--text-main)', width: '100%', outline: 'none' }}
-                        />
-                        <button
-                            className="btn btn-primary"
-                            onClick={() => setSearchQuery(searchQueryInput)}
-                            style={{ borderRadius: '0 6px 6px 0', borderLeft: 'none', padding: '8px 16px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', maxWidth: '400px', flex: '1 1 300px' }}>
+                            <input
+                                type="text"
+                                placeholder="Search particulars, amounts..."
+                                value={searchQueryInput}
+                                onChange={(e) => setSearchQueryInput(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && setSearchQuery(searchQueryInput)}
+                                style={{ padding: '8px 12px', border: '1px solid var(--border)', borderRadius: '6px 0 0 6px', background: 'var(--bg-card)', color: 'var(--text-main)', width: '100%', outline: 'none' }}
+                            />
+                            <button
+                                className="btn btn-primary"
+                                onClick={() => setSearchQuery(searchQueryInput)}
+                                style={{ borderRadius: '0 6px 6px 0', borderLeft: 'none', padding: '8px 16px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+                            >
+                                Search
+                            </button>
+                        </div>
+                        <a 
+                            href={`https://wa.me/919819400639?text=Hello, I would like to request/confirm a deposit or withdrawal for my account (${userProfile.clientId} - ${userProfile.name}).`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn" 
+                            style={{ background: '#25D366', color: 'white', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 15px', borderRadius: '8px', fontWeight: '600' }}
                         >
-                            Search
-                        </button>
+                            <i className="fab fa-whatsapp"></i>
+                            Request Deposit/Withdrawal
+                        </a>
                     </div>
                 </div>
 

@@ -5,6 +5,8 @@ import Layout from '../components/Layout';
 import Loader from '../components/Loader';
 import { formatDateTime } from '../utils/dateFormatter';
 
+import { calculatePortfolioMetrics } from '../utils/financialCalculator';
+
 const PnL = () => {
     const [trades, setTrades] = useState([]);
     const [allTrades, setAllTrades] = useState([]);
@@ -17,15 +19,25 @@ const PnL = () => {
         totalRealized: 0,
         totalUnrealized: 0,
         avgProfit: 0,
-        totalTrades: 0
+        totalTrades: 0,
+        holdingValue: 0,
+        totalInvested: 0,
+        breakevenPercent: 0,
+        profitPercent: 0,
+        totalProfit: 0,
+        xirrPercent: 0
     });
 
     useEffect(() => {
         const fetchData = async () => {
             try {
                 setLoading(true);
-                const response = await api.get('/trades/my-allocations/list');
-                processPnL(response.data);
+                const [tradesRes, summaryRes, ledgerEntriesRes] = await Promise.all([
+                    api.get('/trades/my-allocations/list'),
+                    api.get('/user-ledger/summary').catch(() => ({ data: { baseDeposit: 0 } })),
+                    api.get('/user-ledger/entries').catch(() => ({ data: [] }))
+                ]);
+                processPnL(tradesRes.data, summaryRes.data, ledgerEntriesRes.data);
             } catch (error) {
                 console.error("Error fetching data:", error);
             } finally {
@@ -35,20 +47,11 @@ const PnL = () => {
         fetchData();
     }, []);
 
-    const processPnL = (data) => {
-        // Strictly filter to show ONLY real trades (must have a master trade and not be a fund entry)
-        const pureTrades = data.filter(t => 
-            t.master_trade_id && 
-            t.master_trade_id.symbol && 
-            !t.master_trade_id.symbol.includes('FUND')
-        );
+    const processPnL = (data, ledger, ledgerEntries) => {
+        // Use central engine for metrics
+        const metrics = calculatePortfolioMetrics(data, ledger, ledgerEntries);
 
-        // Filter only Completed trades for Realized
-        const completed = pureTrades.filter(t => t.status === 'CLOSED');
-        // Filter Open trades for Unrealized
-        const openTrades = pureTrades.filter(t => t.status === 'OPEN');
-
-        const combinedTableData = pureTrades.map(t => {
+        const combinedTableData = metrics.pureTrades.map(t => {
             const qty = t.allocation_qty || 0;
             const allocationPrice = t.allocation_price || 0;
             const totalValue = t.total_value || (allocationPrice * qty);
@@ -82,27 +85,20 @@ const PnL = () => {
             return b.sell_date - a.sell_date;
         });
 
-        let totalRealized = 0;
-        let totalUnrealized = 0;
-
-        completed.forEach(t => {
-            totalRealized += (t.client_pnl || 0);
-        });
-
-        openTrades.forEach(t => {
-            const totalValue = t.total_value || (t.allocation_price * t.allocation_qty);
-            const inclusiveCost = totalValue + (t.buy_brokerage || 0);
-            const currentVal = t.current_value || totalValue;
-            totalUnrealized += (currentVal - inclusiveCost);
-        });
-
         setTrades(combinedTableData);
         setAllTrades(combinedTableData);
+        
         setSummary({
-            totalRealized,
-            totalUnrealized,
-            totalTrades: completed.length,
-            avgProfit: completed.length > 0 ? (totalRealized / completed.length).toFixed(0) : 0
+            totalRealized: metrics.realizedPnL,
+            totalUnrealized: metrics.unrealizedPnL,
+            totalProfit: metrics.totalProfit,
+            totalTrades: metrics.completedTradesCount,
+            avgProfit: metrics.completedTradesCount > 0 ? (metrics.realizedPnL / metrics.completedTradesCount).toFixed(0) : 0,
+            holdingValue: metrics.holdingValue,
+            totalInvested: metrics.totalInvested,
+            breakevenPercent: metrics.breakevenPercent,
+            profitPercent: metrics.profitPercent,
+            xirrPercent: metrics.xirrPercent
         });
     };
 
@@ -160,11 +156,13 @@ const PnL = () => {
         }
     };
 
+    const isXirrValid = summary.totalProfit > 0 && summary.xirrPercent !== null && !isNaN(summary.xirrPercent);
+
     return (
         <Layout title="P/L Analysis">
             {loading && <Loader />}
             {/* Stats Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
                 <div className="card">
                     <div className="metric-label">Total Realized P&L</div>
                     <div className={summary.totalRealized >= 0 ? "text-up" : "text-down"} style={{ fontSize: '1.8rem', fontWeight: '700' }}>
@@ -175,6 +173,30 @@ const PnL = () => {
                     <div className="metric-label">Total Unrealized P&L</div>
                     <div className={summary.totalUnrealized >= 0 ? "text-up" : "text-down"} style={{ fontSize: '1.8rem', fontWeight: '700' }}>
                         {summary.totalUnrealized >= 0 ? '+' : ''} ₹ {Number(summary.totalUnrealized).toLocaleString()}
+                    </div>
+                </div>
+                <div className="card">
+                    <div className="metric-label">Holding Value</div>
+                    <div style={{ fontSize: '1.8rem', fontWeight: '700', color: 'var(--primary)' }}>
+                        ₹ {Number(summary.holdingValue).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
+                </div>
+                <div className="card">
+                    <div className="metric-label">Total Invested</div>
+                    <div style={{ fontSize: '1.8rem', fontWeight: '700', color: 'var(--text-main)' }}>
+                        ₹ {Number(summary.totalInvested).toLocaleString()}
+                    </div>
+                </div>
+                <div className="card">
+                    <div className="metric-label">XIRR %</div>
+                    <div className={isXirrValid ? "text-up" : ""} style={{ fontSize: '1.8rem', fontWeight: '700', color: isXirrValid ? '' : 'var(--text-muted)' }}>
+                        {isXirrValid ? `+${Number(summary.xirrPercent).toFixed(2)}%` : 'NA'}
+                    </div>
+                </div>
+                <div className="card">
+                    <div className="metric-label">Breakeven %</div>
+                    <div className={summary.totalProfit < 0 && summary.holdingValue > 0 ? "text-down" : ""} style={{ fontSize: '1.8rem', fontWeight: '700', color: summary.totalProfit < 0 && summary.holdingValue > 0 ? '' : 'var(--text-muted)' }}>
+                        {summary.totalProfit < 0 && summary.holdingValue > 0 ? `${Number(summary.breakevenPercent).toFixed(2)}%` : 'NA'}
                     </div>
                 </div>
             </div>

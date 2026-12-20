@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
-import { Doughnut, Pie } from 'react-chartjs-2';
+import { Pie } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import Rules from './Rules';
 import Layout from '../components/Layout';
 import Loader from '../components/Loader';
-import { formatDate, formatDateTime } from '../utils/dateFormatter';
+import { formatDateTime } from '../utils/dateFormatter';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -74,6 +74,11 @@ const AdminDashboard = () => {
     const [showFlagConfirmModal, setShowFlagConfirmModal] = useState(false);
     const [flagType, setFlagType] = useState('');
     const [flagInputs, setFlagInputs] = useState({ day: 1, activePrice: '' });
+    
+    // Funds Confirm Modals
+    const [showFundsConfirmModal, setShowFundsConfirmModal] = useState(false);
+    const [showGlobalFundsConfirmModal, setShowGlobalFundsConfirmModal] = useState(false);
+    const [fundsActionType, setFundsActionType] = useState('');
 
     // Form States
     const [newUser, setNewUser] = useState({ user_name: '', mob_num: '', password: '', brokerage: 0, current_balance: 100000, status: 'active' });
@@ -83,6 +88,8 @@ const AdminDashboard = () => {
     const [fundsDescription, setFundsDescription] = useState('');
     const [selectedUserProfile, setSelectedUserProfile] = useState(null);
     const [newTrade, setNewTrade] = useState({ symbol: '', total_qty: '', buy_price: '' });
+    const [showCreatePassword, setShowCreatePassword] = useState(false);
+    const [showEditPassword, setShowEditPassword] = useState(false);
 
     // Expandable Rows State
     const [expandedRows, setExpandedRows] = useState(new Set());
@@ -107,8 +114,11 @@ const AdminDashboard = () => {
     const [showUserDashboardModal, setShowUserDashboardModal] = useState(false);
     const [viewingUser, setViewingUser] = useState(null);
     const [userDashLoading, setUserDashLoading] = useState(false);
+    // eslint-disable-next-line no-unused-vars
     const [userDashTrades, setUserDashTrades] = useState([]);
+    // eslint-disable-next-line no-unused-vars
     const [userDashLedger, setUserDashLedger] = useState([]);
+    // eslint-disable-next-line no-unused-vars
     const [userDashSummary, setUserDashSummary] = useState(null);
     const [userDashMetrics, setUserDashMetrics] = useState({ netAssetValue: 0, realizedPnL: 0, unrealizedPnL: 0, holdingValue: 0, completedTrades: 0 });
 
@@ -257,22 +267,32 @@ const AdminDashboard = () => {
         }
     };
 
-    const handleFundsSubmit = async (e, type) => {
+    const handleFundsSubmit = (e, type) => {
         e.preventDefault();
+        setFundsActionType(type);
+        setShowFundsConfirmModal(true);
+    };
+
+    const executeFundsSubmit = async () => {
+        const type = fundsActionType;
+        setIsSubmitting(true);
         try {
             const endpoint = type === 'add' ? 'add-funds' : 'withdraw-funds';
             await api.post(`/users/${fundsUser._id}/${endpoint}`, { amount: fundsAmount, description: fundsDescription });
             alert(`Funds ${type === 'add' ? 'added' : 'withdrawn'} successfully!`);
+            setShowFundsConfirmModal(false);
             setShowFundsModal(false);
             setFundsAmount('');
             setFundsDescription('');
             fetchDashboardData();
         } catch (error) {
             alert(error.response?.data?.msg || `Error ${type === 'add' ? 'adding' : 'withdrawing'} funds`);
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
-    const handleGlobalFundsSubmit = async (e) => {
+    const handleGlobalFundsSubmit = (e) => {
         e.preventDefault();
 
         if (!globalFundsUserId) {
@@ -289,10 +309,16 @@ const AdminDashboard = () => {
             return alert("Withdrawal amount cannot exceed current balance");
         }
 
+        setShowGlobalFundsConfirmModal(true);
+    };
+
+    const executeGlobalFundsSubmit = async () => {
+        setIsSubmitting(true);
         try {
             const endpoint = globalFundsType === 'add' ? 'add-funds' : 'withdraw-funds';
             await api.post(`/users/${globalFundsUserId}/${endpoint}`, { amount: globalFundsAmount, description: globalFundsDescription });
             alert(`Funds ${globalFundsType === 'add' ? 'added' : 'withdrawn'} successfully!`);
+            setShowGlobalFundsConfirmModal(false);
             setShowGlobalFundsModal(false);
             setGlobalFundsUserId('');
             setGlobalFundsAmount('');
@@ -300,6 +326,8 @@ const AdminDashboard = () => {
             fetchDashboardData();
         } catch (error) {
             alert(error.response?.data?.msg || `Error ${globalFundsType === 'add' ? 'adding' : 'withdrawing'} funds`);
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -323,6 +351,7 @@ const AdminDashboard = () => {
         setIsSubmitting(false);
     };
 
+    // eslint-disable-next-line no-unused-vars
     const openTradeDetails = async (trade) => {
         setDetailsTrade(trade);
         try {
@@ -487,6 +516,7 @@ const AdminDashboard = () => {
         setIsSubmitting(false);
     };
 
+    // eslint-disable-next-line no-unused-vars
     const handleLogout = () => {
         localStorage.removeItem('userInfo');
         navigate('/login');
@@ -627,6 +657,7 @@ const AdminDashboard = () => {
             });
         }
         return sortedData(filtered, 'buy_timestamp');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [allocations, allocFilterStatus, allocSearch, sortConfig, sortedData]);
 
     const toggleRow = (id) => {
@@ -653,7 +684,9 @@ const AdminDashboard = () => {
 
 
 
+    // eslint-disable-next-line no-unused-vars
     const thStyle = { padding: '12px', borderBottom: '2px solid var(--border)', textAlign: 'left', color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', cursor: 'pointer', userSelect: 'none' };
+    // eslint-disable-next-line no-unused-vars
     const tdStyle = { padding: '14px 12px', borderBottom: '1px solid var(--border)', fontSize: '0.9rem' };
     const inputStyle = { width: '100%', padding: '10px', marginBottom: '15px', border: '1px solid var(--border)', borderRadius: '6px', background: 'var(--bg-body)', color: 'var(--text-main)' };
 
@@ -1403,7 +1436,12 @@ const AdminDashboard = () => {
                                 <input style={inputStyle} type="text" value={newUser.mob_num} onChange={e => setNewUser({ ...newUser, mob_num: e.target.value.replace(/\D/g, '').slice(0, 10) })} required />
 
                                 <label style={{ fontSize: '0.85rem', fontWeight: '600' }}>Password</label>
-                                <input style={inputStyle} type="password" value={newUser.password} onChange={e => setNewUser({ ...newUser, password: e.target.value })} required />
+                                <div style={{ position: 'relative' }}>
+                                    <input style={{ ...inputStyle, paddingRight: '40px' }} type={showCreatePassword ? 'text' : 'password'} value={newUser.password} onChange={e => setNewUser({ ...newUser, password: e.target.value })} required />
+                                    <span onClick={() => setShowCreatePassword(!showCreatePassword)} style={{ position: 'absolute', right: '12px', top: '35%', transform: 'translateY(-50%)', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                                        <i className={`fas ${showCreatePassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                    </span>
+                                </div>
 
                                 <label style={{ fontSize: '0.85rem', fontWeight: '600' }}>Brokerage Fee (%)</label>
                                 <input style={inputStyle} type="number" value={newUser.brokerage} onChange={e => setNewUser({ ...newUser, brokerage: e.target.value })} />
@@ -1454,7 +1492,12 @@ const AdminDashboard = () => {
                                 <input style={inputStyle} type="text" value={editingUser.mob_num} onChange={e => setEditingUser({ ...editingUser, mob_num: e.target.value.replace(/\D/g, '').slice(0, 10) })} required />
 
                                 <label style={{ fontSize: '0.85rem', fontWeight: '600' }}>New Password (leave blank to keep current)</label>
-                                <input style={inputStyle} type="password" placeholder="***" onChange={e => setEditingUser({ ...editingUser, password: e.target.value })} />
+                                <div style={{ position: 'relative' }}>
+                                    <input style={{ ...inputStyle, paddingRight: '40px' }} type={showEditPassword ? 'text' : 'password'} placeholder="***" onChange={e => setEditingUser({ ...editingUser, password: e.target.value })} />
+                                    <span onClick={() => setShowEditPassword(!showEditPassword)} style={{ position: 'absolute', right: '12px', top: '35%', transform: 'translateY(-50%)', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                                        <i className={`fas ${showEditPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                    </span>
+                                </div>
 
                                 <label style={{ fontSize: '0.85rem', fontWeight: '600' }}>Brokerage Fee (%)</label>
                                 <input style={inputStyle} type="number" value={editingUser.brokerage !== undefined ? editingUser.brokerage : 2} onChange={e => setEditingUser({ ...editingUser, brokerage: e.target.value })} />
@@ -1850,6 +1893,44 @@ const AdminDashboard = () => {
 
 
                 {/* specialized safety confirmation modals */}
+                {showFundsConfirmModal && fundsUser && (
+                    <div style={{ ...modalOverlayStyle, zIndex: 1100 }}>
+                        <div style={{ ...modalContentStyle, maxWidth: '400px', textAlign: 'center' }}>
+                            <h3 style={{ color: fundsActionType === 'add' ? 'var(--success)' : 'var(--danger)' }}>
+                                Confirm {fundsActionType === 'add' ? 'Deposit' : 'Withdrawal'}
+                            </h3>
+                            <p style={{ margin: '20px 0', color: 'var(--text-muted)' }}>
+                                Are you sure you want to {fundsActionType === 'add' ? 'deposit' : 'withdraw'} <strong>₹{fundsAmount}</strong> for <strong>{fundsUser.user_name}</strong>?
+                            </p>
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                                <button className="btn btn-primary" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }} onClick={executeFundsSubmit} disabled={isSubmitting}>
+                                    {isSubmitting ? 'Processing...' : 'Confirm'}
+                                </button>
+                                <button className="btn" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }} onClick={() => setShowFundsConfirmModal(false)}>Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {showGlobalFundsConfirmModal && globalFundsUserId && (
+                    <div style={{ ...modalOverlayStyle, zIndex: 1100 }}>
+                        <div style={{ ...modalContentStyle, maxWidth: '400px', textAlign: 'center' }}>
+                            <h3 style={{ color: globalFundsType === 'add' ? 'var(--success)' : 'var(--danger)' }}>
+                                Confirm {globalFundsType === 'add' ? 'Deposit' : 'Withdrawal'}
+                            </h3>
+                            <p style={{ margin: '20px 0', color: 'var(--text-muted)' }}>
+                                Are you sure you want to {globalFundsType === 'add' ? 'deposit' : 'withdraw'} <strong>₹{globalFundsAmount}</strong> for <strong>{users.find(u => u._id === globalFundsUserId)?.user_name}</strong>?
+                            </p>
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                                <button className="btn btn-primary" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }} onClick={executeGlobalFundsSubmit} disabled={isSubmitting}>
+                                    {isSubmitting ? 'Processing...' : 'Confirm'}
+                                </button>
+                                <button className="btn" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }} onClick={() => setShowGlobalFundsConfirmModal(false)}>Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {showTradeConfirmModal && (
                     <div style={confirmOverlayStyle}>
                         <div style={modalContentStyle}>

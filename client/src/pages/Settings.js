@@ -15,6 +15,9 @@ const Settings = () => {
         newPassword: '',
         confirmPassword: ''
     });
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [loading, setLoading] = useState(true);
     const [updating, setUpdating] = useState(false);
     const [statusMsg, setStatusMsg] = useState({ type: '', text: '', target: '' });
@@ -179,35 +182,59 @@ const Settings = () => {
                         <form onSubmit={handlePasswordChange}>
                             <div style={{ marginBottom: '1.5rem' }}>
                                 <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>Current Password</label>
-                                <input 
-                                    type="password" 
-                                    placeholder="Verify your current password"
-                                    value={passwords.currentPassword}
-                                    onChange={(e) => setPasswords({...passwords, currentPassword: e.target.value})}
-                                    style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-body)', color: 'var(--text-main)' }} 
-                                />
+                                <div style={{ position: 'relative' }}>
+                                    <input 
+                                        type={showCurrentPassword ? 'text' : 'password'} 
+                                        placeholder="Verify your current password"
+                                        value={passwords.currentPassword}
+                                        onChange={(e) => setPasswords({...passwords, currentPassword: e.target.value})}
+                                        style={{ width: '100%', padding: '12px', paddingRight: '40px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-body)', color: 'var(--text-main)' }} 
+                                    />
+                                    <span 
+                                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                                        style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: 'var(--text-muted)' }}
+                                    >
+                                        <i className={`fas ${showCurrentPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                    </span>
+                                </div>
                             </div>
 
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                                 <div className="form-group">
                                     <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>New Password</label>
-                                    <input 
-                                        type="password" 
-                                        placeholder="Min 6 characters"
-                                        value={passwords.newPassword}
-                                        onChange={(e) => setPasswords({...passwords, newPassword: e.target.value})}
-                                        style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-body)', color: 'var(--text-main)' }} 
-                                    />
+                                    <div style={{ position: 'relative' }}>
+                                        <input 
+                                            type={showNewPassword ? 'text' : 'password'} 
+                                            placeholder="Min 6 characters"
+                                            value={passwords.newPassword}
+                                            onChange={(e) => setPasswords({...passwords, newPassword: e.target.value})}
+                                            style={{ width: '100%', padding: '12px', paddingRight: '40px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-body)', color: 'var(--text-main)' }} 
+                                        />
+                                        <span 
+                                            onClick={() => setShowNewPassword(!showNewPassword)}
+                                            style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: 'var(--text-muted)' }}
+                                        >
+                                            <i className={`fas ${showNewPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                        </span>
+                                    </div>
                                 </div>
                                 <div className="form-group">
                                     <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>Confirm New Password</label>
-                                    <input 
-                                        type="password" 
-                                        placeholder="Repeat new password"
-                                        value={passwords.confirmPassword}
-                                        onChange={(e) => setPasswords({...passwords, confirmPassword: e.target.value})}
-                                        style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-body)', color: 'var(--text-main)' }} 
-                                    />
+                                    <div style={{ position: 'relative' }}>
+                                        <input 
+                                            type={showConfirmPassword ? 'text' : 'password'} 
+                                            placeholder="Repeat new password"
+                                            value={passwords.confirmPassword}
+                                            onChange={(e) => setPasswords({...passwords, confirmPassword: e.target.value})}
+                                            style={{ width: '100%', padding: '12px', paddingRight: '40px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-body)', color: 'var(--text-main)' }} 
+                                        />
+                                        <span 
+                                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                            style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: 'var(--text-muted)' }}
+                                        >
+                                            <i className={`fas ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
 

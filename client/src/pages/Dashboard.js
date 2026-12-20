@@ -5,17 +5,24 @@ import Layout from '../components/Layout';
 import Loader from '../components/Loader';
 import { formatDateTime } from '../utils/dateFormatter';
 
+import { calculatePortfolioMetrics } from '../utils/financialCalculator';
+
 const Dashboard = () => {
     const [loading, setLoading] = useState(true);
     const [trades, setTrades] = useState([]);
     const [ledgerEntries, setLedgerEntries] = useState([]);
+    // eslint-disable-next-line no-unused-vars
     const [ledgerSummary, setLedgerSummary] = useState(null);
     const [metrics, setMetrics] = useState({
         netAssetValue: 0,
         realizedPnL: 0,
         unrealizedPnL: 0,
         holdingValue: 0,
-        completedTrades: 0
+        completedTradesCount: 0,
+        breakevenPercent: 0,
+        profitPercent: 0,
+        totalProfit: 0,
+        xirrPercent: 0
     });
 
     useEffect(() => {
@@ -42,13 +49,13 @@ const Dashboard = () => {
                 const sortedEntries = [...ledgerEntriesRes.data].reverse();
                 let currentBal = 0;
                 const withBalance = sortedEntries.map(entry => {
-                    const investedValue = (entry.total_value || (entry.allocation_price * entry.allocation_qty)) + (entry.buy_brokerage || 0);
                     currentBal += (entry.amt_cr || 0) - (entry.amt_dr || 0);
                     return { ...entry, runningBalance: currentBal };
                 });
                 setLedgerEntries(withBalance.reverse().slice(0, 2));
 
-                calculateMetrics(validTrades, statsRes.data);
+                const computedMetrics = calculatePortfolioMetrics(tradesRes.data, statsRes.data, ledgerEntriesRes.data);
+                setMetrics(computedMetrics);
             } catch (error) {
                 console.error("Error fetching user data:", error);
             } finally {
@@ -57,38 +64,6 @@ const Dashboard = () => {
         };
         fetchData();
     }, []);
-
-    const calculateMetrics = (data, ledger) => {
-        let completed = 0;
-        let investedAmount = 0;
-        let realizedPnL = 0;
-        let unrealizedPnL = 0;
-
-        data.forEach(trade => {
-            if (trade.status === 'CLOSED') {
-                completed++;
-                realizedPnL += (trade.client_pnl || 0);
-            }
-            if (trade.status === 'OPEN') {
-                const baseValue = (trade.total_value || (trade.allocation_price * trade.allocation_qty));
-                const inclusiveValue = baseValue + (trade.buy_brokerage || 0);
-                investedAmount += inclusiveValue;
-                const currentVal = trade.current_value || baseValue;
-                unrealizedPnL += (currentVal - inclusiveValue);
-            }
-        });
-
-        const netAssetValue = (ledger.baseDeposit || 0) + realizedPnL + unrealizedPnL;
-
-        setMetrics({
-            netAssetValue,
-            realizedPnL,
-            unrealizedPnL,
-            holdingValue: investedAmount,
-            completedTrades: completed
-        });
-    };
-
 
     const extractBrokerage = (desc) => {
         if (!desc) return 0;
@@ -124,10 +99,12 @@ const Dashboard = () => {
                 </div>
 
                 <div className="card" style={{ borderLeft: '4px solid var(--primary-dark)' }}>
-                    <div className="metric-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Holding Value</div>
-                    <div style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)' }}>₹ {metrics.holdingValue?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}</div>
+                    <div className="metric-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Invested</div>
+                    <div style={{ fontSize: '1.6rem', fontWeight: '800', color: 'var(--text-main)' }}>₹ {metrics.totalInvested?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}</div>
                     
                 </div>
+
+
             </div>
 
             {/* Open Trades Table */}

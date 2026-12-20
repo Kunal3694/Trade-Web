@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 let API_URL = process.env.REACT_APP_API_URL ||
-    (window.location.hostname === 'localhost' ? 'http://localhost:5000' : '');
+    (window.location.hostname === 'localhost' ? 'http://localhost:5000' : 'https://api.smartsip.co.in');
 
 // Ensure /api suffix is present
 if (!API_URL.endsWith('/api')) {

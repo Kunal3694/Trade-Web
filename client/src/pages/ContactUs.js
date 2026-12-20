@@ -5,9 +5,12 @@ import Layout from '../components/Layout';
 
 const DEFAULT_CONTACT = {
     email: 'support@smartsip.com',
-    phone: '+91 88797 53917',
+    phone: '+91 98194 00639',
     address: '123 Financial District, Trading Tower',
-    supportText: 'If you have any questions, need support, or have generic inquiries, feel free to reach out to our administration team.'
+    supportText: 'If you have any questions, need support, or have generic inquiries, feel free to reach out to our administration team.',
+    whatsappNumber: '919819400639',
+    instagramUsername: 'smartsip_dummy',
+    instagramUrl: 'https://instagram.com/smartsip_dummy'
 };
 
 const ContactUs = () => {
@@ -133,6 +136,30 @@ const ContactUs = () => {
                             <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>{contact.address}</p>
                         </div>
                     </div>
+
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '15px' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(37, 211, 102, 0.1)', color: '#25D366', display: 'flex', justifyContent: 'center', alignItems: 'center', fontSize: '1.2rem', flexShrink: 0 }}>
+                            <i className="fab fa-whatsapp"></i>
+                        </div>
+                        <div>
+                            <h4 style={{ margin: '0 0 5px 0', fontSize: '1rem' }}>WhatsApp</h4>
+                            <a href={`https://wa.me/${contact.whatsappNumber}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: '0.9rem', display: 'inline-block', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#25D366'} onMouseLeave={(e) => e.target.style.color = 'var(--text-muted)'}>
+                                {contact.whatsappNumber}
+                            </a>
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '15px' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(225, 48, 108, 0.1)', color: '#E1306C', display: 'flex', justifyContent: 'center', alignItems: 'center', fontSize: '1.2rem', flexShrink: 0 }}>
+                            <i className="fab fa-instagram"></i>
+                        </div>
+                        <div>
+                            <h4 style={{ margin: '0 0 5px 0', fontSize: '1rem' }}>Instagram</h4>
+                            <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: '0.9rem', display: 'inline-block', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#E1306C'} onMouseLeave={(e) => e.target.style.color = 'var(--text-muted)'}>
+                                @{contact.instagramUsername}
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 {(!isLoggedIn || fromLogin) && (
@@ -186,6 +213,15 @@ const ContactUs = () => {
                                 onChange={e => setForm({ ...form, supportText: e.target.value })}
                                 required
                             />
+
+                            <label style={{ fontSize: '0.85rem', fontWeight: '600', display: 'block', marginBottom: '5px' }}>WhatsApp Number</label>
+                            <input style={inputStyle} type="text" value={form.whatsappNumber} onChange={e => setForm({ ...form, whatsappNumber: e.target.value })} required />
+
+                            <label style={{ fontSize: '0.85rem', fontWeight: '600', display: 'block', marginBottom: '5px' }}>Instagram Username</label>
+                            <input style={inputStyle} type="text" value={form.instagramUsername} onChange={e => setForm({ ...form, instagramUsername: e.target.value })} required />
+
+                            <label style={{ fontSize: '0.85rem', fontWeight: '600', display: 'block', marginBottom: '5px' }}>Instagram Profile URL</label>
+                            <input style={inputStyle} type="url" value={form.instagramUrl} onChange={e => setForm({ ...form, instagramUrl: e.target.value })} required />
 
                             <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
                                 <button type="submit" className="btn btn-primary" disabled={saving} style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>

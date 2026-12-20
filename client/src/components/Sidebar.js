@@ -93,6 +93,9 @@ const Sidebar = ({ isOpen, onClose }) => {
                 <Link to="/contact-us" className={`nav-item ${isActive('/contact-us')}`} onClick={onClose}>
                     <i className="fas fa-envelope"></i> <span>Contact Us</span>
                 </Link>
+                <Link to="/about-us" className={`nav-item ${isActive('/about-us')}`} onClick={onClose}>
+                    <i className="fas fa-info-circle"></i> <span>About Us</span>
+                </Link>
                 {/* 
                 <Link to="/rules" className={`nav-item ${isActive('/rules')}`} onClick={onClose}>
                     <i className="fas fa-gavel"></i> <span>Rules</span>

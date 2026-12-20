@@ -12,6 +12,7 @@ const ruleRoutes = require("./routes/ruleRoutes");
 const userLedgerRoutes = require("./routes/userLedgerRoutes");
 const contactRoutes = require("./routes/contactRoutes");
 const adminUserViewRoutes = require("./routes/adminUserViewRoutes");
+const aboutMediaRoutes = require("./routes/aboutMediaRoutes");
 const { authMiddleware } = require("./middleware/authMiddleware");
 
 // Load env vars
@@ -24,11 +25,12 @@ const app = express();
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:3000',
+  origin: [
+    'http://localhost:3000',
     'http://localhost:5173',
-    'https://fin-trade.netlify.app',
-    "https://smartsip.co.in",
-    "https://www.smartsip.co.in"],
+    'https://smartsip.co.in',
+    'https://www.smartsip.co.in'
+  ],
 
   methods: ['GET', 'POST', 'PUT', 'DELETE'], // Allowed request types
   credentials: true,
@@ -54,6 +56,10 @@ console.log("[DEBUG] Registered /api/contact");
 app.use('/api/user-ledger', userLedgerRoutes);
 app.use('/api/reports', excelRoutes);
 app.use('/api/admin/user-view', adminUserViewRoutes);
+app.use('/api/about-media', aboutMediaRoutes);
+
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Basic Route for testing
 app.get('/', (req, res) => {
